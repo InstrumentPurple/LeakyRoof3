@@ -394,12 +394,12 @@ func gym(ws *WorldState)DidDie{
 		case "Magnemite":
 			yourAttacks = []attack{
 				attack{title: "Lightning strike", damage: 50, reqMuch: 3, req: WATER },
-				attack{title: "Divebomb", damage: 25, reqMuch: 0},
-				attack{title: "Lightning ball", damage: 30, reqMuch: 1, req:ELECTRIC},
+				attack{title: "Divebomb", damage: 20, reqMuch: 0},
+				attack{title: "Lightning ball", damage: 45, reqMuch: 1, req:ELECTRIC},
 			}
 		case "Umbreon":
 			yourAttacks = []attack{
-				attack{title: "Shadow strike", damage: 40, reqMuch: 2, req: PSY },
+				attack{title: "Shadow strike", damage: (40 + rand.Intn(20)), reqMuch: 2, req: PSY },
 				attack{title: "Power Balls", damage: 35, reqMuch: 1, req: PSY},
 				attack{title: "Kinetic spear", damage: 20, reqMuch: 0},
 			}
@@ -411,7 +411,7 @@ func gym(ws *WorldState)DidDie{
 			}
 		case "JigglyPuff":
 			yourAttacks = []attack{
-				attack{title: "Spill sleepytime tea on them", damage: 35, reqMuch: 1, req: WATER },
+				attack{title: "Spill sleepytime tea on them", damage: 45, reqMuch: 1, req: WATER },
 				attack{title: "Deface the face", damage: 25, reqMuch: 1, req:PSY},
 				attack{title: "Sandman", damage: 20, reqMuch: 0},
 			}
@@ -470,21 +470,34 @@ func gym(ws *WorldState)DidDie{
 	}
 
 
-	ws.Health = 100
-	ohealth := 100
+	ws.Health = 180
+	ohealth := 180
 
 	anyTox := checkTox(ws.CharInv[sel].Stom.Silicate,ws.Tox.Silicate, "Silicate") ||
 		checkTox(ws.CharInv[sel].Stom.Iron, ws.Tox.Iron, "Iron") ||
 		checkTox(ws.CharInv[sel].Stom.Sludge, ws.Tox.Sludge, "Sludge") ||
 		checkTox(ws.CharInv[sel].Stom.Titanium, ws.Tox.Titanium, "Titanium") ||
-		checkTox(ws.CharInv[sel].Stom.Sugar, ws.Tox.Sugar, "Sugar")
+		checkTox(ws.CharInv[sel].Stom.Sugar, ws.Tox.Sugar, "Sugar") 
+	
+	notWellFed := (ws.CharInv[sel].Stom.Sugar < 10.0)
 
 	if anyTox{
-		fmt.Println("because your pokemon isn't healthy they will have less HP!")
-		ws.Health = 70
+		typeOut("%% because your pokemon isn't healthy they will have less HP! %%", ws)
+		ws.Health = 300
 	}
 
+	if notWellFed{
+		typeOut("You pokemon is starving and will have less HP! Eat food with the feed command. ", ws)
+		ws.Health = 320
+	}
+
+	/* main battle loop */
 	for turn := 0; ws.Health > 0 && ohealth > 0; turn++{
+		if ((turn % 2) == 0) && notWellFed && (rand.Intn(999) < 100) {
+			typeOut("Your pokemon is exausted and looses a turn.", ws)
+			continue;
+		}
+		ws.CharInv[sel].Stom.Sugar -= 0.4 /* uses sugar durring battle */
 		if turn % 2 == 0 {
 			fmt.Println("Your turn")
 			for i,s := range yourAttacks{
