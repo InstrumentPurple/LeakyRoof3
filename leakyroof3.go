@@ -483,12 +483,12 @@ func gym(ws *WorldState)DidDie{
 
 	if anyTox{
 		typeOut("%% because your pokemon isn't healthy they will have less HP! %%", ws)
-		ws.Health = 300
+		ws.Health = 160
 	}
 
 	if notWellFed{
 		typeOut("You pokemon is starving and will have less HP! Eat food with the feed command. ", ws)
-		ws.Health = 320
+		ws.Health = 127
 	}
 
 	/* main battle loop */
